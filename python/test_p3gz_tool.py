@@ -140,6 +140,8 @@ class P3gzToolTests(unittest.TestCase):
             p = Path(tmp) / "bad.p3gz"
             for bad_name in (
                 "../evil.p3g",
+                "assets/diagram.svg",
+                "assets/doc.pdf",
                 "assets/payload.exe",
                 "page.html",
                 "app.js",
@@ -221,6 +223,31 @@ class P3gzToolTests(unittest.TestCase):
             )
             with self.assertRaises(P3gzError):
                 validate_p3gz(p)
+
+    def test_validates_plain_text_entries(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "txt.p3gz"
+            _write_raw_zip(
+                p,
+                [
+                    ("mimetype", MIMETYPE_BYTES, zipfile.ZIP_STORED, 0, 0o100644 << 16),
+                    ("index.p3g", b"cam orbit\n", zipfile.ZIP_DEFLATED, 0, 0o100644 << 16),
+                    ("assets/note.txt", "hello UTF-8\t\n".encode("utf-8"), zipfile.ZIP_DEFLATED, 0, 0o100644 << 16),
+                ],
+            )
+            self.assertEqual(validate_p3gz(p)["entry_count"], 3)
+
+            for bad_txt in (b"bad\x00byte", b"bad\x7Fbyte"):
+                _write_raw_zip(
+                    p,
+                    [
+                        ("mimetype", MIMETYPE_BYTES, zipfile.ZIP_STORED, 0, 0o100644 << 16),
+                        ("index.p3g", b"cam orbit\n", zipfile.ZIP_DEFLATED, 0, 0o100644 << 16),
+                        ("assets/note.txt", bad_txt, zipfile.ZIP_DEFLATED, 0, 0o100644 << 16),
+                    ],
+                )
+                with self.assertRaises(P3gzError):
+                    validate_p3gz(p)
 
 
 if __name__ == "__main__":

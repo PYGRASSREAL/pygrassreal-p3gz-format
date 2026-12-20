@@ -2,7 +2,7 @@
 load assets/sample_model.py3s
 panel "Offline Spatial Showcase (.p3gz)"
 img "assets/sample_logo.qoi" at (16, 16) size (120, 36)
-svg "assets/sample_diagram.svg" at (16, 420)
+path "M16 480 L136 480 L76 420 Z" #38bdf8 width 2.5
 stress > 0.75 : #ff3300
 slider "Load" 0..100 -> load
 btn "Top View" -> top

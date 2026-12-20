@@ -11,14 +11,15 @@
 
 ## 1. Overview & Ecosystem Role
 
-`.p3gz` (`application/vnd.pygrassreal.p3g+zip`) is a **self-contained offline package format** (following the EPUB / ODF / USDZ single-file bundle pattern) that packages a declarative `.p3g` entry script (`index.p3g`) together with its referenced `.py3s`/`.py4s` 3D/4D models, images, safe vectors, video, and audio inside a single strict PKZIP 2.0 archive.
+`.p3gz` (`application/vnd.pygrassreal.p3g+zip`) is a **self-contained offline package format** (following the EPUB / ODF / USDZ single-file bundle pattern) that packages a declarative `.p3g` entry script (`index.p3g`) together with its referenced `.py3s`/`.py4s` 3D/4D models and pure passive media (raster images, video, audio, and UTF-8 plain text) inside a single strict PKZIP 2.0 archive.
 
-Unlike HTML pages that break when moved offline or bloat by ~33% with Base64 data URIs, `.p3gz` delivers an entire interactive spatial experience in **one portable file** with zero HTML, CSS, DOM, or JavaScript.
+Unlike HTML pages that break when moved offline or bloat by ~33% with Base64 data URIs, `.p3gz` delivers an entire interactive spatial experience in **one portable file** with zero HTML, CSS, DOM, JavaScript, XML/SVG, or PDF.
 
 | Standard | Media Type / Scheme | Role |
 | :--- | :--- | :--- |
-| **`.p3gz`** | `application/vnd.pygrassreal.p3g+zip` *(IANA Pending)* | **Self-contained offline ZIP bundle** containing `mimetype`, `index.p3g`, optional `manifest.json`, and relative media/3D assets. |
-| **`.p3g`** | `text/vnd.pygrassreal.p3g` *(IANA Pending)* | **Declarative plain-text script** (UTF-8) controlling images, video, audio, HUD widgets, scroll timelines, and safe vector overlays. |
+| **`.p3gz`** | `application/vnd.pygrassreal.p3g+zip` *(IANA Pending)* | **Self-contained offline ZIP bundle** containing `mimetype`, `index.p3g`, optional `manifest.json`, and passive media/3D assets (no `.svg` or `.pdf`). |
+| **`.p3z`** | `application/vnd.pygrassreal.p3z+zip` *(IANA Pending)* | **Zero-script passive media pack** organizing `images/`, `video/`, `audio/`, and `text/` with SHA-256 manifest verification. |
+| **`.p3g`** | `text/vnd.pygrassreal.p3g` *(IANA Pending)* | **Declarative plain-text script** (UTF-8) controlling images, video, audio, HUD widgets, scroll timelines, and native vector overlays (`line`/`rect`/`path`). |
 | **`.py3s`** | `model/vnd.pygrassreal.py3s` *(IANA Registered)* | **Binary 3D asset container** combining compressed `.spz` 3DGS, 1:1 physics collision mesh, metadata, thumbnail, and optional 3D print package. |
 | **`.py4s`** | `model/vnd.pygrassreal.py4s` *(IANA Registered)* | **Binary 4D dynamic asset container** with temporal motion fields and deformable physics collision. |
 | **`py3s://`** | Provisional URI Scheme (RFC 7595, IANA Pending) | **OS deep-link scheme** launching native spatial browsers directly without an HTML browser. |
@@ -49,10 +50,9 @@ demo_site.p3gz (PKZIP 2.0)
 ├── mimetype                  # REQUIRED — Entry 0, STORED, exact 35 ASCII bytes
 ├── index.p3g                 # REQUIRED — Root declarative entry script (UTF-8, <= 64 KiB)
 ├── manifest.json             # OPTIONAL — UTF-8 JSON object metadata (<= 64 KiB)
-└── assets/                   # OPTIONAL — Referenced relative media & 3D/4D assets
+└── assets/                   # OPTIONAL — Referenced relative passive media & 3D/4D assets
     ├── sample_model.py3s
     ├── sample_logo.qoi
-    ├── sample_diagram.svg
     ├── intro.mp4
     └── ambient.ogg
 ```
@@ -69,7 +69,7 @@ demo_site.p3gz (PKZIP 2.0)
   - `author`: author or organization name
   - `entry`: `"index.p3g"`
   - `mediaType`: `"application/vnd.pygrassreal.p3g+zip"`
-- **Bundled Asset Files (OPTIONAL):** Stored under relative paths (e.g., `assets/...`) referenced directly from `index.p3g`. Pre-compressed binary formats (`.py3s`, `.py4s`, `.png`, `.webp`, `.mp4`, `.webm`, `.ogg`, `.opus`, `.mp3`, `.m4a`) SHOULD use `STORED (0)`; text/uncompressed formats (`.p3g`, `.json`, `.svg`, `.qoi`, `.wav`) SHOULD use `DEFLATE (8)`.
+- **Bundled Asset Files (OPTIONAL):** Stored under relative paths (e.g., `assets/...`) referenced directly from `index.p3g`. Pre-compressed binary formats (`.py3s`, `.py4s`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.mp4`, `.webm`, `.ogg`, `.opus`, `.mp3`, `.m4a`) SHOULD use `STORED (0)`; text/uncompressed formats (`.p3g`, `.json`, `.txt`, `.qoi`, `.wav`) SHOULD use `DEFLATE (8)`.
 
 ---
 
@@ -82,10 +82,11 @@ Only the following root special filenames and lowercase file extensions are perm
 | **Root special files** | `mimetype`, `index.p3g`, `manifest.json` |
 | **Declarative scripts** | `.p3g` |
 | **3D / 4D model assets** | `.py3s`, `.py4s`, `.spz`, `.splat` |
-| **Images & safe vector** | `.qoi`, `.png`, `.webp`, `.svg` |
+| **Images (passive raster)** | `.qoi`, `.png`, `.jpg`, `.jpeg`, `.webp` |
+| **Plain text** | `.txt` *(valid UTF-8, `<= 2 MiB`, no NUL/C0/DEL control chars except `\t`, `\n`, `\r`)* |
 | **Video & audio** | `.mp4`, `.webm`, `.ogg`, `.opus`, `.mp3`, `.wav`, `.m4a` |
 
-**Explicitly Forbidden:** Executables, dynamic libraries, shell/general scripts, HTML/JS/CSS, WebAssembly, and nested archives — including `.exe`, `.dll`, `.so`, `.dylib`, `.bat`, `.ps1`, `.sh`, `.js`, `.html`, `.htm`, `.css`, `.zip`, `.p3gz`, `.jar`, `.wasm`, or any extension not listed above.
+**Explicitly Forbidden:** Active documents, XML/markup, executables, general scripts, HTML/JS/CSS, WebAssembly, and nested archives — including **`.svg`** (use native `.p3g` `line`/`rect`/`path` vector commands instead), **`.pdf`** (may carry PDF JavaScript/Launch Actions/XFA), `.exe`, `.dll`, `.so`, `.dylib`, `.bat`, `.ps1`, `.sh`, `.js`, `.html`, `.htm`, `.css`, `.xml`, `.zip`, `.p3gz`, `.p3z`, `.jar`, `.wasm`, or any extension not listed above.
 
 ---
 
@@ -101,6 +102,7 @@ Conformant packers, validators, and browsers MUST enforce all limits and safety 
 | `MAX_SINGLE_ENTRY_BYTES` | `192 MiB` (`201,326,592` bytes) |
 | `MAX_INDEX_P3G_BYTES` | `64 KiB` (`65,536` bytes) |
 | `MAX_MANIFEST_JSON_BYTES` | `64 KiB` (`65,536` bytes) |
+| `MAX_TEXT_ENTRY_BYTES` | `2 MiB` (`2,097,152` bytes) |
 | `MAX_COMPRESSION_RATIO` | `100.0` (enforced for uncompressed entries `> 1 MiB`) |
 
 Additional mandatory checks:
@@ -110,7 +112,7 @@ Additional mandatory checks:
 4. **No Encryption:** Reject encrypted ZIP entries (general purpose bit flag bit `0`).
 5. **Allowed Compression Methods:** Only `STORED (0)` and `DEFLATE (8)` are permitted.
 6. **Streaming Byte Count Verification:** Count actual decompressed bytes while reading (never trust ZIP header `file_size` alone) and abort immediately if any single-entry, ratio, or total limit is exceeded.
-7. **Zero HTML / DOM / JS & Compiler Isolation:** `.p3gz` archives carry no executable code, never invoke a local parametric compiler on untrusted bundles, and validate all embedded `.p3g` scripts under the `text/vnd.pygrassreal.p3g` v1.5 sandbox rules.
+7. **Zero-XML / Zero-HTML / Zero-PDF / Zero-JS & Compiler Isolation:** `.p3gz` archives carry no executable code, XML/SVG, PDF, or HTML/CSS/DOM/JS, never invoke a local parametric compiler on untrusted bundles, and validate all embedded `.p3g` scripts under the `text/vnd.pygrassreal.p3g` v1.5 sandbox rules.
 
 ---
 

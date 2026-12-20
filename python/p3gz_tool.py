@@ -21,8 +21,10 @@ ALLOWED_EXTS = {
     ".splat",
     ".qoi",
     ".png",
+    ".jpg",
+    ".jpeg",
     ".webp",
-    ".svg",
+    ".txt",
     ".mp4",
     ".webm",
     ".ogg",
@@ -36,6 +38,8 @@ PRECOMPRESSED_EXTS = {
     ".py4s",
     ".spz",
     ".png",
+    ".jpg",
+    ".jpeg",
     ".webp",
     ".mp4",
     ".webm",
@@ -51,6 +55,7 @@ MAX_UNCOMPRESSED_TOTAL_BYTES = 512 * 1024 * 1024
 MAX_SINGLE_ENTRY_BYTES = 192 * 1024 * 1024
 MAX_INDEX_P3G_BYTES = 64 * 1024
 MAX_MANIFEST_JSON_BYTES = 64 * 1024
+MAX_TEXT_ENTRY_BYTES = 2 * 1024 * 1024
 MAX_COMPRESSION_RATIO = 100.0
 RATIO_CHECK_MIN_BYTES = 1 * 1024 * 1024
 
@@ -91,14 +96,7 @@ def validate_entry_path(name: str) -> None:
         raise P3gzError(f"Disallowed file extension in entry: {name!r}")
 
 
-def validate_p3g_text(data: bytes, label: str = "index.p3g") -> None:
-    """Validate a UTF-8 plain-text .p3g script."""
-    if len(data) == 0:
-        raise P3gzError(f"{label} is empty")
-    if len(data) > MAX_INDEX_P3G_BYTES:
-        raise P3gzError(f"{label} exceeds {MAX_INDEX_P3G_BYTES} bytes")
-    if len(data) >= 4 and data[:4] in FORBIDDEN_BINARY_MAGICS:
-        raise P3gzError(f"{label} must be plain text, not binary header {data[:4]!r}")
+def _check_utf8_no_control(data: bytes, label: str) -> None:
     try:
         text = data.decode("utf-8", errors="strict")
     except UnicodeDecodeError as exc:
@@ -107,6 +105,24 @@ def validate_p3g_text(data: bytes, label: str = "index.p3g") -> None:
         code = ord(ch)
         if code == 0x7F or (code < 0x20 and ch not in ("\t", "\n", "\r")):
             raise P3gzError(f"{label} contains forbidden control character 0x{code:02X}")
+
+
+def validate_p3g_text(data: bytes, label: str = "index.p3g") -> None:
+    """Validate a UTF-8 plain-text .p3g script."""
+    if len(data) == 0:
+        raise P3gzError(f"{label} is empty")
+    if len(data) > MAX_INDEX_P3G_BYTES:
+        raise P3gzError(f"{label} exceeds {MAX_INDEX_P3G_BYTES} bytes")
+    if len(data) >= 4 and data[:4] in FORBIDDEN_BINARY_MAGICS:
+        raise P3gzError(f"{label} must be plain text, not binary header {data[:4]!r}")
+    _check_utf8_no_control(data, label)
+
+
+def validate_plain_text(data: bytes, label: str) -> None:
+    """Validate a UTF-8 plain-text (.txt) passive asset."""
+    if len(data) > MAX_TEXT_ENTRY_BYTES:
+        raise P3gzError(f"{label} exceeds {MAX_TEXT_ENTRY_BYTES} bytes")
+    _check_utf8_no_control(data, label)
 
 
 def _validate_manifest_json(data: bytes) -> dict:
@@ -174,8 +190,11 @@ def pack_p3gz(source_dir: Path, output_path: Path) -> dict:
         zf.writestr(_make_zip_info("mimetype", zipfile.ZIP_STORED), MIMETYPE_BYTES)
         for rel, path in ordered:
             data = path.read_bytes()
-            if rel.lower().endswith(".p3g") and rel != "index.p3g":
+            lower_rel = rel.lower()
+            if lower_rel.endswith(".p3g") and rel != "index.p3g":
                 validate_p3g_text(data, rel)
+            elif lower_rel.endswith(".txt"):
+                validate_plain_text(data, rel)
             ext = path.suffix.lower()
             method = zipfile.ZIP_STORED if ext in PRECOMPRESSED_EXTS else zipfile.ZIP_DEFLATED
             zf.writestr(_make_zip_info(rel, method), data)
@@ -246,7 +265,9 @@ def validate_p3gz(archive_path: Path) -> dict:
 
             read_total = 0
             chunks: list[bytes] = []
-            keep_bytes = name in SPECIAL_ROOT_FILES or name.lower().endswith(".p3g")
+            lower_name = name.lower()
+            is_txt = lower_name.endswith(".txt")
+            keep_bytes = name in SPECIAL_ROOT_FILES or lower_name.endswith(".p3g") or is_txt
             with zf.open(info, "r") as stream:
                 while True:
                     chunk = stream.read(CHUNK_SIZE)
@@ -258,6 +279,8 @@ def validate_p3gz(archive_path: Path) -> dict:
                         raise P3gzError(f"Actual entry size exceeds limit: {name!r}")
                     if total_uncompressed > MAX_UNCOMPRESSED_TOTAL_BYTES:
                         raise P3gzError("Total uncompressed size exceeds limit")
+                    if is_txt and read_total > MAX_TEXT_ENTRY_BYTES:
+                        raise P3gzError(f"Text entry exceeds {MAX_TEXT_ENTRY_BYTES} bytes: {name!r}")
                     if keep_bytes:
                         chunks.append(chunk)
 
@@ -274,8 +297,10 @@ def validate_p3gz(archive_path: Path) -> dict:
                 has_index = True
             elif name == "manifest.json":
                 manifest = _validate_manifest_json(payload)
-            elif name.lower().endswith(".p3g"):
+            elif lower_name.endswith(".p3g"):
                 validate_p3g_text(payload, name)
+            elif is_txt:
+                validate_plain_text(payload, name)
 
         if not has_index:
             raise P3gzError("Archive is missing required root 'index.p3g'")
