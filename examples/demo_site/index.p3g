@@ -1,0 +1,11 @@
+# PyGrassReal .p3gz Self-Contained Spatial Page Entry
+load assets/sample_model.py3s
+panel "Offline Spatial Showcase (.p3gz)"
+img "assets/sample_logo.qoi" at (16, 16) size (120, 36)
+svg "assets/sample_diagram.svg" at (16, 420)
+stress > 0.75 : #ff3300
+slider "Load" 0..100 -> load
+btn "Top View" -> top
+btn "Reset View" -> reset
+text "Active splats: {splats} | Load: {load}%"
+cam orbit

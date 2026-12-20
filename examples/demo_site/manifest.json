@@ -1,0 +1,8 @@
+{
+  "format": "p3gz",
+  "version": "1.0",
+  "title": "PyGrassReal Offline Spatial Showcase",
+  "author": "PyGrassReal AI",
+  "entry": "index.p3g",
+  "mediaType": "application/vnd.pygrassreal.p3g+zip"
+}
