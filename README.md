@@ -21,16 +21,9 @@
 
 ---
 
-## Ecosystem Role
+## Overview
 
-| Standard | MIME / Scheme | Purpose |
-| :--- | :--- | :--- |
-| **`.p3gz`** | `application/vnd.pygrassreal.p3gz+zip` *(IANA Pending)* | **Self-contained offline ZIP bundle** packing `mimetype`, `index.p3g`, optional `manifest.json`, passive media/3D assets, and optional depth-1 `STORED` `.p3z` media packs into one file (no `.svg` or `.pdf`). |
-| **`.p3z`** | `application/vnd.pygrassreal.p3z+zip` *(IANA Pending)* | **Zero-script passive media pack** organizing `images/`, `video/`, `audio/`, and `text/` with SHA-256 manifest verification (standalone or embedded at depth 1 inside `.p3gz`). |
-| **`.p3g`** | `text/vnd.pygrassreal.p3g` *(IANA Pending)* | **Declarative plain-text script** (UTF-8) controlling images, video, audio, HUD controls, scroll timelines, and native vector overlays (`line`/`rect`/`path`). |
-| **`.py3s`** | `model/vnd.pygrassreal.py3s` *(IANA Registered)* | **Binary 3D asset container** combining compressed `.spz` 3DGS, 1:1 physics collision mesh, metadata, thumbnail, and optional 3D print package. |
-| **`.py4s`** | `model/vnd.pygrassreal.py4s` *(IANA Registered)* | **Binary 4D dynamic asset container** with temporal motion fields and deformable physics collision. |
-| **`py3s://`** | Provisional URI Scheme (RFC 7595, IANA Pending) | **OS deep-link scheme** launching native spatial browsers directly without an HTML browser. |
+`.p3gz` (`application/vnd.pygrassreal.p3gz+zip`) is a self-contained, offline PKZIP 2.0 spatial bundle. It packages an `index.p3g` declarative entry script together with optional `manifest.json`, `.py3s` / `.py4s` 3D/4D models, passive media assets, and optional depth-1 `STORED` `.p3z` media packs into a single portable file with zero HTML, CSS, DOM, JavaScript, SVG, or PDF.
 
 ---
 
