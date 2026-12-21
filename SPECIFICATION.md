@@ -1,6 +1,6 @@
 # PyGrassReal `.p3gz` Self-Contained Spatial Bundle Specification
 
-- **Media Type:** `application/vnd.pygrassreal.p3g+zip` *(IANA Registration Pending)*
+- **Media Type:** `application/vnd.pygrassreal.p3gz+zip` *(IANA Registration Pending)*
 - **Structured Syntax Suffix:** `+zip` (RFC 6839)
 - **Specification Version:** `1.0`
 - **File Extension:** `.p3gz`
@@ -11,13 +11,13 @@
 
 ## 1. Overview & Ecosystem Role
 
-`.p3gz` (`application/vnd.pygrassreal.p3g+zip`) is a **self-contained offline package format** (following the EPUB / ODF / USDZ single-file bundle pattern) that packages a declarative `.p3g` entry script (`index.p3g`) together with its referenced `.py3s`/`.py4s` 3D/4D models, pure passive media (raster images, video, audio, and UTF-8 plain text), and optional depth-1 embedded `.p3z` passive media packs (`STORED (0)` only, recursively SHA-256 validated) inside a single strict PKZIP 2.0 archive.
+`.p3gz` (`application/vnd.pygrassreal.p3gz+zip`) is a **self-contained offline package format** (following the EPUB / ODF / USDZ single-file bundle pattern) that packages a declarative `.p3g` entry script (`index.p3g`) together with its referenced `.py3s`/`.py4s` 3D/4D models, pure passive media (raster images, video, audio, and UTF-8 plain text), and optional depth-1 embedded `.p3z` passive media packs (`STORED (0)` only, recursively SHA-256 validated) inside a single strict PKZIP 2.0 archive.
 
 Unlike HTML pages that break when moved offline or bloat by ~33% with Base64 data URIs, `.p3gz` delivers an entire interactive spatial experience in **one portable file** with zero HTML, CSS, DOM, JavaScript, XML/SVG, or PDF.
 
 | Standard | Media Type / Scheme | Role |
 | :--- | :--- | :--- |
-| **`.p3gz`** | `application/vnd.pygrassreal.p3g+zip` *(IANA Pending)* | **Self-contained offline ZIP bundle** containing `mimetype`, `index.p3g`, optional `manifest.json`, passive media/3D assets, and optional depth-1 `STORED` `.p3z` media packs (no `.svg` or `.pdf`). |
+| **`.p3gz`** | `application/vnd.pygrassreal.p3gz+zip` *(IANA Pending)* | **Self-contained offline ZIP bundle** containing `mimetype`, `index.p3g`, optional `manifest.json`, passive media/3D assets, and optional depth-1 `STORED` `.p3z` media packs (no `.svg` or `.pdf`). |
 | **`.p3z`** | `application/vnd.pygrassreal.p3z+zip` *(IANA Pending)* | **Zero-script passive media pack** organizing `images/`, `video/`, `audio/`, and `text/` with SHA-256 manifest verification (usable standalone or embedded at depth 1 inside `.p3gz`). |
 | **`.p3g`** | `text/vnd.pygrassreal.p3g` *(IANA Pending)* | **Declarative plain-text script** (UTF-8) controlling images, video, audio, HUD widgets, scroll timelines, and native vector overlays (`line`/`rect`/`path`). |
 | **`.py3s`** | `model/vnd.pygrassreal.py3s` *(IANA Registered)* | **Binary 3D asset container** combining compressed `.spz` 3DGS, 1:1 physics collision mesh, metadata, thumbnail, and optional 3D print package. |
@@ -28,7 +28,7 @@ Unlike HTML pages that break when moved offline or bloat by ~33% with Base64 dat
 
 ## 2. Media Type, Magic Bytes & Packaging Format
 
-- **Media Type:** `application/vnd.pygrassreal.p3g+zip` *(IANA Registration Pending, structured `+zip` suffix per RFC 6839)*
+- **Media Type:** `application/vnd.pygrassreal.p3gz+zip` *(IANA Registration Pending, structured `+zip` suffix per RFC 6839)*
 - **File Extension:** `.p3gz`
 - **Container Format:** Standard PKZIP 2.0 archive using UTF-8 entry names and forward slashes (`/`) as path separators.
 - **Entry 0 (`mimetype`) Requirement (EPUB/ODF Convention):**
@@ -36,10 +36,10 @@ Unlike HTML pages that break when moved offline or bloat by ~33% with Base64 dat
   - Entry name MUST be exactly `mimetype` (8 ASCII bytes).
   - Compression method MUST be `STORED` (`0`, uncompressed).
   - Local file header extra field length MUST be `0` (`extra = b""`).
-  - Content MUST be the exact 35-byte ASCII string `application/vnd.pygrassreal.p3g+zip` with no trailing newline or whitespace.
+  - Content MUST be the exact 36-byte ASCII string `application/vnd.pygrassreal.p3gz+zip` with no trailing newline or whitespace.
   - Resultant fixed magic signature:
     - Offset `0`: `0x50 0x4B 0x03 0x04` (`"PK\x03\x04"`)
-    - Offset `30`: ASCII `"mimetypeapplication/vnd.pygrassreal.p3g+zip"`
+    - Offset `30`: ASCII `"mimetypeapplication/vnd.pygrassreal.p3gz+zip"`
 
 ---
 
@@ -47,7 +47,7 @@ Unlike HTML pages that break when moved offline or bloat by ~33% with Base64 dat
 
 ```text
 demo_site.p3gz (PKZIP 2.0)
-├── mimetype                  # REQUIRED — Entry 0, STORED, exact 35 ASCII bytes
+├── mimetype                  # REQUIRED — Entry 0, STORED, exact 36 ASCII bytes
 ├── index.p3g                 # REQUIRED — Root declarative entry script (UTF-8, <= 64 KiB)
 ├── manifest.json             # OPTIONAL — UTF-8 JSON object metadata (<= 64 KiB)
 └── assets/                   # OPTIONAL — Referenced relative passive media, 3D/4D assets & depth-1 .p3z packs
@@ -69,7 +69,7 @@ demo_site.p3gz (PKZIP 2.0)
   - `title`: human-readable bundle title
   - `author`: author or organization name
   - `entry`: `"index.p3g"`
-  - `mediaType`: `"application/vnd.pygrassreal.p3g+zip"`
+  - `mediaType`: `"application/vnd.pygrassreal.p3gz+zip"`
 - **Bundled Asset Files (OPTIONAL):** Stored under relative paths (e.g., `assets/...`) referenced directly from `index.p3g`. Pre-compressed binary formats and embedded media packs (`.p3z`, `.py3s`, `.py4s`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.mp4`, `.webm`, `.ogg`, `.opus`, `.mp3`, `.m4a`) SHOULD use `STORED (0)` — and **`.p3z` MUST use `STORED (0)`** to avoid double-DEFLATE processing; text/uncompressed formats (`.p3g`, `.json`, `.txt`, `.qoi`, `.wav`) SHOULD use `DEFLATE (8)`.
 
 ---

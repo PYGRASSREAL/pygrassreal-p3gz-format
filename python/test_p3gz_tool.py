@@ -100,14 +100,14 @@ class P3gzToolTests(unittest.TestCase):
             extracted = tmp_path / "out"
 
             summary = pack_p3gz(DEMO_SITE, bundle)
-            self.assertEqual(summary["mimetype"], "application/vnd.pygrassreal.p3g+zip")
+            self.assertEqual(summary["mimetype"], "application/vnd.pygrassreal.p3gz+zip")
             self.assertGreaterEqual(summary["entry_count"], 5)
 
             raw = bundle.read_bytes()
             self.assertEqual(raw[0:4], b"PK\x03\x04")
             self.assertEqual(int.from_bytes(raw[28:30], "little"), 0)
             self.assertEqual(raw[30:38], b"mimetype")
-            self.assertEqual(raw[38:73], MIMETYPE_BYTES)
+            self.assertEqual(raw[38:74], MIMETYPE_BYTES)
 
             check = validate_p3gz(bundle)
             self.assertEqual(check["manifest"]["format"], "p3gz")

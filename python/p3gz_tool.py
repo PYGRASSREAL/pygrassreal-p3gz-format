@@ -10,7 +10,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-MIMETYPE = "application/vnd.pygrassreal.p3g+zip"
+MIMETYPE = "application/vnd.pygrassreal.p3gz+zip"
 MIMETYPE_BYTES = MIMETYPE.encode("ascii")
 P3Z_MIMETYPE = "application/vnd.pygrassreal.p3z+zip"
 P3Z_MIMETYPE_BYTES = P3Z_MIMETYPE.encode("ascii")
@@ -436,7 +436,7 @@ def validate_p3gz(archive_path: Path) -> dict:
     if extra_len != 0:
         raise P3gzError("Entry 0 'mimetype' must not contain extra fields")
     if header[30:38] != b"mimetype" or header[38 : 38 + len(MIMETYPE_BYTES)] != MIMETYPE_BYTES:
-        raise P3gzError("Entry 0 must be uncompressed 'mimetype' with exact application/vnd.pygrassreal.p3g+zip bytes")
+        raise P3gzError("Entry 0 must be uncompressed 'mimetype' with exact application/vnd.pygrassreal.p3gz+zip bytes")
 
     try:
         zf = zipfile.ZipFile(path, mode="r")
