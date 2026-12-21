@@ -9,9 +9,7 @@
 
 [![Specification](https://img.shields.io/badge/Specification-v1.0-blue.svg)](SPECIFICATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![MIME Type](https://img.shields.io/badge/MIME%20(Pending)-application%2Fvnd.pygrassreal.p3gz%2Bzip-yellow.svg)](SPECIFICATION.md)
 [![NVIDIA Inception](https://img.shields.io/badge/NVIDIA%20Inception-Program%20Member-76B900?logo=nvidia&logoColor=white)](https://www.nvidia.com/en-us/startups/)
-[![NASA Space Apps 2026](https://img.shields.io/badge/NASA%20Space%20Apps-2026%20Global%20Participant-0B3D91?logo=nasa&logoColor=white)](https://www.spaceappschallenge.org/)
 
 **One portable offline file bundling an `index.p3g` declarative page, `.py3s` / `.py4s` 3D/4D assets, pure passive media (images, video, audio, UTF-8 text — no `.svg` or `.pdf`), and optional depth-1 `STORED` `.p3z` media packs — no broken links, no Base64 bloat, and zero HTML/CSS/DOM/JS.**
 
