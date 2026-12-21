@@ -13,7 +13,7 @@
 [![NVIDIA Inception](https://img.shields.io/badge/NVIDIA%20Inception-Program%20Member-76B900?logo=nvidia&logoColor=white)](https://www.nvidia.com/en-us/startups/)
 [![NASA Space Apps 2026](https://img.shields.io/badge/NASA%20Space%20Apps-2026%20Global%20Participant-0B3D91?logo=nasa&logoColor=white)](https://www.spaceappschallenge.org/)
 
-**One portable offline file bundling an `index.p3g` declarative page, `.py3s` / `.py4s` 3D/4D assets, and pure passive media (images, video, audio, UTF-8 text — no `.svg` or `.pdf`) — no broken links, no Base64 bloat, and zero HTML/CSS/DOM/JS.**
+**One portable offline file bundling an `index.p3g` declarative page, `.py3s` / `.py4s` 3D/4D assets, pure passive media (images, video, audio, UTF-8 text — no `.svg` or `.pdf`), and optional depth-1 `STORED` `.p3z` media packs — no broken links, no Base64 bloat, and zero HTML/CSS/DOM/JS.**
 
 [📖 Read Specification](SPECIFICATION.md) • [🐍 Reference Tool](python/) • [🧪 Examples](examples/) • [🏛️ Official Platform](https://pygrassreal.ai)
 
@@ -25,8 +25,8 @@
 
 | Standard | MIME / Scheme | Purpose |
 | :--- | :--- | :--- |
-| **`.p3gz`** | `application/vnd.pygrassreal.p3g+zip` *(IANA Pending)* | **Self-contained offline ZIP bundle** packing `mimetype`, `index.p3g`, optional `manifest.json`, and passive media/3D assets into one file (no `.svg` or `.pdf`). |
-| **`.p3z`** | `application/vnd.pygrassreal.p3z+zip` *(IANA Pending)* | **Zero-script passive media pack** organizing `images/`, `video/`, `audio/`, and `text/` with SHA-256 manifest verification. |
+| **`.p3gz`** | `application/vnd.pygrassreal.p3g+zip` *(IANA Pending)* | **Self-contained offline ZIP bundle** packing `mimetype`, `index.p3g`, optional `manifest.json`, passive media/3D assets, and optional depth-1 `STORED` `.p3z` media packs into one file (no `.svg` or `.pdf`). |
+| **`.p3z`** | `application/vnd.pygrassreal.p3z+zip` *(IANA Pending)* | **Zero-script passive media pack** organizing `images/`, `video/`, `audio/`, and `text/` with SHA-256 manifest verification (standalone or embedded at depth 1 inside `.p3gz`). |
 | **`.p3g`** | `text/vnd.pygrassreal.p3g` *(IANA Pending)* | **Declarative plain-text script** (UTF-8) controlling images, video, audio, HUD controls, scroll timelines, and native vector overlays (`line`/`rect`/`path`). |
 | **`.py3s`** | `model/vnd.pygrassreal.py3s` *(IANA Registered)* | **Binary 3D asset container** combining compressed `.spz` 3DGS, 1:1 physics collision mesh, metadata, thumbnail, and optional 3D print package. |
 | **`.py4s`** | `model/vnd.pygrassreal.py4s` *(IANA Registered)* | **Binary 4D dynamic asset container** with temporal motion fields and deformable physics collision. |
@@ -43,7 +43,8 @@ demo_site.p3gz (PKZIP 2.0)
 ├── manifest.json             # Optional bundle metadata JSON
 └── assets/
     ├── sample_model.py3s
-    └── sample_logo.qoi
+    ├── sample_logo.qoi
+    └── media.p3z             # Optional depth-1 STORED passive media pack (SHA-256 verified)
 ```
 
 ---
